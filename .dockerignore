@@ -1,0 +1,13 @@
+.git
+.github
+terraform
+k8s
+helm-values
+scripts
+docs
+docker
+app/tests
+**/__pycache__
+**/*.pyc
+venv
+.env

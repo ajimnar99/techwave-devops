@@ -1,0 +1,29 @@
+# Entorno de desarrollo local: app + Redis (las dos con imágenes personalizadas)
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    image: techwave-app:local
+    ports:
+      - "5000:5000"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-devpassword}
+      APP_COLOR: local
+      OTEL_SDK_DISABLED: "true"   # en local no hay OTel Collector
+    depends_on:
+      redis:
+        condition: service_healthy
+        
+
+  redis:
+    build: ./docker/redis
+    image: techwave-redis:local
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-devpassword}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
